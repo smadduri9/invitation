@@ -156,7 +156,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .handR{animation:reachR 5s ease-in-out infinite}
 .lilheart{animation:lil 5s ease-in-out infinite;transform-origin:center}
 @keyframes tb{0%{opacity:0;transform:translateY(4px)}5%,20%{opacity:1;transform:none}25%,100%{opacity:0}}
-.tb{opacity:0;animation:tb 5s ease-out infinite}
+.tb{opacity:0}.cap-pill[aria-expanded="true"] .tb{animation:tb 5s ease-out infinite}.cap-pill[aria-expanded="true"] .t1{animation-delay:.3s}.cap-pill[aria-expanded="true"] .t2{animation-delay:2.8s}
 @keyframes tb{0%{opacity:0;transform:translateY(4px)}8%,42%{opacity:1;transform:none}50%,100%{opacity:0}}
 .t1{animation-delay:.5s}.t2{animation-delay:3s}
 @keyframes twk{0%,100%{opacity:.5}50%{opacity:1}}
@@ -425,7 +425,8 @@ body{background:#1a1311;padding:0!important;overflow:hidden;-webkit-tap-highligh
 <path d="M41 100q2 18 1 34M79 100q-2 18-1 34" stroke="#34303a" stroke-width="1" fill="none" opacity=".6"/>
 <rect x="40" y="136" width="17" height="3" rx="1.5" fill="#34303a"/><rect x="63" y="136" width="17" height="3" rx="1.5" fill="#34303a"/>
 </g>
-      <g class="vb" transform="translate(132 150) scale(.6)"><use href="#sriH" width="120" height="270"/>
+      </g>
+      <g class="vb" transform="translate(132 150) scale(.6)"><use href="#sriH" width="120" height="270"/></g>
     </g>
   </svg></div>
   <button class="cap-pill" aria-expanded="false"><span class="t">Then the Coastal Meander. <span class="chev">▾</span></span><span class="more"><span class="spotcard">
@@ -460,7 +461,6 @@ body{background:#1a1311;padding:0!important;overflow:hidden;-webkit-tap-highligh
   <div class="cal" id="cal"></div>
   <span class="lbl">Time</span><div class="seg"><button aria-pressed="false">6:30</button><button aria-pressed="true">7:00</button></div>
   <span class="lbl">Getting there</span><div class="seg"><button aria-pressed="true">Pick me up</button><button aria-pressed="false">Meet there</button></div>
-  <span class="lbl">Beard</span><div class="seg"><button aria-pressed="true">Keep it</button><button aria-pressed="false">Shave it</button></div>
   <span class="lbl">Favourite flower?</span>
   <div class="seg wrap" id="flower"><button aria-pressed="false">Roses</button><button aria-pressed="false">Peonies</button><button aria-pressed="false">Tulips</button><button aria-pressed="false">Sunflowers</button><button aria-pressed="false">Lilies</button><button aria-pressed="false">Other</button></div>
   <input id="flowerOther" class="txt" type="text" placeholder="Tell me which one" hidden>
@@ -485,14 +485,14 @@ document.querySelectorAll('.spot.catj').forEach(s=>s.addEventListener('click',()
 $('#clink').addEventListener('click',()=>{const c=$('#clink');c.classList.add('used');c.querySelectorAll('.armL,.armR').forEach(bump);setTimeout(()=>{fire('f2');fire('f2b')},250)});
 $('#surfer').addEventListener('click',()=>{const g=$('#surfg');g.classList.add('fast');$('#surfer').classList.add('used');setTimeout(()=>g.classList.remove('fast'),2500)});
 
-// dates: start tomorrow (LA), 4 weeks, block Mondays + 11/26 + 11/27
-const BLOCK=new Set(['2026-11-26','2026-11-27']);const pad=n=>String(n).padStart(2,'0');
+// dates: start Dec 11 (or tomorrow in LA if later), 4 weeks, block his busy days
+const BLOCK=new Set(['2026-12-11','2026-12-14','2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22']);const pad=n=>String(n).padStart(2,'0');
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const la=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));
-const start=new Date(la.getFullYear(),la.getMonth(),la.getDate()+1);const picked=new Set();
+const start=new Date(Math.max(new Date(la.getFullYear(),la.getMonth(),la.getDate()+1),new Date(2026,11,11)));const picked=new Set();
 const cal=$('#cal');cal.innerHTML='SMTWTFS'.split('').map(c=>`<b>${c}</b>`).join('')+'<span></span>'.repeat(start.getDay());
 for(let i=0;i<28;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d);const b=document.createElement('button');b.textContent=d.getDate();b.dataset.k=k;
- if(d.getDay()===1||BLOCK.has(k))b.disabled=true;else{b.setAttribute('aria-pressed','false');b.onclick=()=>{picked.has(k)?picked.delete(k):picked.add(k);b.setAttribute('aria-pressed',picked.has(k));render()}}cal.appendChild(b)}
+ if(BLOCK.has(k))b.disabled=true;else{b.setAttribute('aria-pressed','false');b.onclick=()=>{picked.has(k)?picked.delete(k):picked.add(k);b.setAttribute('aria-pressed',picked.has(k));render()}}cal.appendChild(b)}
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
 function render(){const l=[...picked].sort(),n=l.length;const t=document.querySelector('.seg [aria-pressed="true"]').textContent;
  $('#lock').disabled=!n;$('#lock').style.opacity=n?'1':'.4';
@@ -520,7 +520,7 @@ document.querySelectorAll('.scr').forEach(scr=>{for(let i=0;i<4;i++){const p=doc
   const segs=[...document.querySelectorAll('#s-dates .seg')];
   const picked=[...document.querySelectorAll('#cal button[aria-pressed="true"]')].map(b=>b.dataset.k).sort();
   let flower=pressed(document.getElementById('flower'));if(flower==='Other')flower=(document.getElementById('flowerOther').value||'').trim()||'Other';
-  return {dates:picked,time:pressed(segs[0])||'7:00',ride:pressed(segs[1]),beard:pressed(segs[2]),flower};
+  return {dates:picked,time:pressed(segs[0])||'7:00',ride:pressed(segs[1]),flower};
  }
  const lock=document.getElementById('lock');
  lock.addEventListener('click',async()=>{const p=payload();if(!p.dates.length)return;

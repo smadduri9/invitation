@@ -1,4 +1,4 @@
-// POST {dates:[YYYY-MM-DD], time, ride, beard, flower, note, declined}
+// POST {dates:[YYYY-MM-DD], time, ride, flower, note, declined}
 // Forwards a readable summary to ntfy. Topic lives only in the NTFY_TOPIC env var.
 const fmt = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const clean = (s, n = 500) => String(s ?? '').replace(/[\r\n]+/g, ' ').slice(0, n);
@@ -21,7 +21,6 @@ module.exports = async (req, res) => {
       `Dates: ${dates.map(fmt).join(', ') || 'none'}`,
       `Time: ${clean(b.time, 10)} PM`,
       `Ride: ${clean(b.ride, 30)}`,
-      `Beard: ${clean(b.beard, 20)}`,
       b.flower ? `Flower: ${clean(b.flower, 60)}` : null,
       b.note ? `Note: ${clean(b.note)}` : null,
     ].filter(Boolean).join('\n');
